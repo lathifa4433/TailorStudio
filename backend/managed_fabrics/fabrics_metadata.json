@@ -1,0 +1,74 @@
+[
+  {
+    "id": "fabric_01_white_cotton",
+    "label": "White Cotton",
+    "description": "",
+    "filename": "fabric_01_white_cotton.jpg",
+    "storage": "builtin",
+    "is_builtin": true
+  },
+  {
+    "id": "fabric_02_navy_cotton",
+    "label": "Navy Cotton",
+    "description": "",
+    "filename": "fabric_02_navy_cotton.jpg",
+    "storage": "builtin",
+    "is_builtin": true
+  },
+  {
+    "id": "fabric_03_brick_red",
+    "label": "Brick Red",
+    "description": "",
+    "filename": "fabric_03_brick_red.jpg",
+    "storage": "builtin",
+    "is_builtin": true
+  },
+  {
+    "id": "fabric_04_blue_check",
+    "label": "Blue Check",
+    "description": "",
+    "filename": "fabric_04_blue_check.jpg",
+    "storage": "builtin",
+    "is_builtin": true
+  },
+  {
+    "id": "fabric_05_gingham",
+    "label": "Red Gingham",
+    "description": "",
+    "filename": "fabric_05_gingham.jpg",
+    "storage": "builtin",
+    "is_builtin": true
+  },
+  {
+    "id": "fabric_06_pinstripe",
+    "label": "Navy Pinstripe",
+    "description": "",
+    "filename": "fabric_06_pinstripe.jpg",
+    "storage": "builtin",
+    "is_builtin": true
+  },
+  {
+    "id": "fabric_07_broad_stripe",
+    "label": "Sage Broad Stripe",
+    "description": "",
+    "filename": "fabric_07_broad_stripe.jpg",
+    "storage": "builtin",
+    "is_builtin": true
+  },
+  {
+    "id": "fabric_08_herringbone_tweed",
+    "label": "Herringbone Tweed",
+    "description": "",
+    "filename": "fabric_08_herringbone_tweed.jpg",
+    "storage": "builtin",
+    "is_builtin": true
+  },
+  {
+    "id": "owner_d9e97cdb7a",
+    "label": "09 - Blue and white",
+    "description": "",
+    "filename": "owner_45a09491f98d4a9a86949ce2f965f36d.jpg",
+    "storage": "managed",
+    "is_builtin": false
+  }
+]

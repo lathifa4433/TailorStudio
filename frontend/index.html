@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Try Before It's Cut &mdash; Fitting Room</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+  <div class="stitch-marquee" aria-hidden="true">
+    <div class="stitch-marquee__track"></div>
+  </div>
+
+  <header class="site-header">
+    <div class="wrap site-header__inner">
+      <a href="#top" class="brand">
+        <span class="brand__mark">✂</span>
+        <span class="brand__name">FITTING&nbsp;ROOM</span>
+      </a>
+      <nav class="site-nav">
+        <a href="#how">How it works</a>
+        <a href="#fabrics">Fabric wall</a>
+        <a href="#try">Try it on</a>
+      </nav>
+      <span class="tag-chip">for&nbsp;Virtual&nbsp;&amp;&nbsp;Try&nbsp;ON</span>
+    </div>
+  </header>
+
+  <main id="top">
+
+    <section class="hero wrap">
+      <div class="hero__copy">
+        <p class="eyebrow">measure twice · cut never (until you say so)</p>
+        <h1 class="hero__title">See the shirt<br>before the<br><em>scissors&nbsp;do.</em></h1>
+        <p class="hero__lede">Stand for a photo. Touch a swatch on the wall. Watch the fabric fall onto your own
+          shoulders &mdash; no guessing from a folded sample, no regret after the first cut.</p>
+        <div class="hero__actions">
+          <a href="#try" class="btn btn--primary">Start a fitting</a>
+          <a href="#fabrics" class="btn btn--ghost">Browse the fabric wall</a>
+        </div>
+        <p class="hero__note">This is a preview tool &mdash; it shows how a fabric may look, not a substitute for your
+          tailor's tape.</p>
+      </div>
+      <div class="hero__swatchboard" aria-hidden="true">
+        <div class="pinboard">
+          <div class="pin"></div>
+          <img class="swatch-photo" id="heroSwatch" src="" alt="">
+          <span class="swatch-tag">04 &mdash; Blue&nbsp;Check</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="stitch-rule wrap" aria-hidden="true"></div>
+
+    <section id="how" class="how wrap">
+      <h2 class="section-heading">The fitting, in three visits</h2>
+      <ol class="how__list">
+        <li class="how__step">
+          <span class="how__num">01</span>
+          <h3>Stand for the photo</h3>
+          <p>One clear photo, facing forward, good light &mdash; whatever you're wearing right now doesn't matter. It
+            comes off in the fitting.</p>
+        </li>
+        <li class="how__step">
+          <span class="how__num">02</span>
+          <h3>Touch a swatch</h3>
+          <p>Pick from the fabrics already on our wall, or bring your own bolt in and we'll photograph it onto the wall
+            for you.</p>
+        </li>
+        <li class="how__step">
+          <span class="how__num">03</span>
+          <h3>See it fall on you</h3>
+          <p>The tool drapes that exact fabric onto your own photo. Not a colour filter &mdash; a shirt, in that cloth,
+            on your own shoulders.</p>
+        </li>
+      </ol>
+    </section>
+
+    <div class="stitch-rule wrap" aria-hidden="true"></div>
+
+    <section id="fabrics" class="fabric-wall wrap">
+      <div class="section-heading-row">
+        <div>
+          <h2 class="section-heading">The fabric wall</h2>
+          <p class="section-sub">Signature bolts &amp; shop collection. Ask the counter for anything not yet pinned up.</p>
+        </div>
+        <button type="button" class="btn btn--ghost manage-fabrics-btn" id="manageFabricsBtn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="4" y1="21" x2="4" y2="14" />
+            <line x1="4" y1="10" x2="4" y2="3" />
+            <line x1="12" y1="21" x2="12" y2="12" />
+            <line x1="12" y1="8" x2="12" y2="3" />
+            <line x1="20" y1="21" x2="20" y2="16" />
+            <line x1="20" y1="12" x2="20" y2="3" />
+            <line x1="1" y1="14" x2="7" y2="14" />
+            <line x1="9" y1="8" x2="15" y2="8" />
+            <line x1="17" y1="16" x2="23" y2="16" />
+          </svg>
+          <span>Manage Fabrics</span>
+        </button>
+      </div>
+      <div class="fabric-grid" id="fabricGrid">
+        <!-- fabric cards injected by app.js -->
+      </div>
+    </section>
+
+    <div class="stitch-rule wrap" aria-hidden="true"></div>
+
+    <section id="try" class="fitting wrap">
+      <h2 class="section-heading">Try it on</h2>
+
+      <div class="fitting__grid">
+        <div class="fitting__panel">
+          <span class="panel-label">1 &middot; your photo</span>
+          <div class="dropzone" id="dropzone">
+            <input type="file" id="photoInput" accept="image/*" hidden>
+            <div class="dropzone__empty" id="dropzoneEmpty">
+              <span class="dropzone__icon">📷</span>
+              <p><strong>Click to upload</strong> or drag a photo here</p>
+              <p class="dropzone__hint">Face the camera, arms relaxed, plain background helps.</p>
+            </div>
+            <img id="photoPreview" class="dropzone__preview" hidden alt="Your uploaded photo">
+          </div>
+        </div>
+
+        <div class="fitting__panel">
+          <span class="panel-label">2 &middot; chosen fabric</span>
+          <div class="chosen-fabric-wrap" id="chosenFabricWrap">
+            <button type="button" class="chosen-fabric" id="chosenFabric" aria-haspopup="menu"
+              aria-expanded="false" aria-controls="fabricSourceMenu">
+              <span class="chosen-fabric__empty">
+                <span class="dropzone__icon" aria-hidden="true">🧵</span>
+                <strong>Choose or Capture Your Fabric</strong>
+                <span class="chosen-fabric__sub">Upload a fabric image or capture it using your camera.</span>
+              </span>
+            </button>
+            <div class="fabric-popup" id="fabricSourceMenu" role="menu" aria-label="Fabric source options" hidden>
+              <button type="button" class="fabric-popup__item" id="menuUploadFabricBtn" role="menuitem">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                  <circle cx="8.5" cy="8.5" r="1.5" />
+                  <polyline points="21 15 16 10 5 21" />
+                </svg>
+                <span>Upload Fabric</span>
+              </button>
+              <button type="button" class="fabric-popup__item" id="menuCameraCaptureBtn" role="menuitem">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                  <circle cx="12" cy="13" r="4" />
+                </svg>
+                <span>Real-Time Capture</span>
+              </button>
+            </div>
+          </div>
+          <input type="file" id="customFabricInput" class="visually-hidden"
+            accept=".png,.jpg,.jpeg,image/png,image/jpeg" aria-describedby="customFabricError">
+          <button class="btn btn--primary btn--wide" id="tryonBtn" disabled>Drape this fabric</button>
+          <p class="fitting__error" id="customFabricError" role="alert" hidden></p>
+          <p class="fitting__status" id="fittingStatus"></p>
+        </div>
+
+        <div class="fitting__panel">
+          <span class="panel-label">3 &middot; result</span>
+          <div class="result-frame" id="resultFrame">
+            <p class="result-frame__empty">Your fitting will appear here.</p>
+          </div>
+          <div class="result-actions" id="resultActions" hidden>
+            <a class="btn btn--primary result-actions__btn" id="downloadPngBtn" href="#" download>Download PNG</a>
+            <a class="btn btn--ghost result-actions__btn" id="downloadJpgBtn" href="#" download>Download JPG</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap site-footer__inner">
+      <p>Fitting Room &mdash; a preview tool, not a tape measure. Final fit is always confirmed in-store.</p>
+      <p class="site-footer__stitch">— · — · — · — · — · — · — · — · — · — · — · —</p>
+    </div>
+  </footer>
+
+  <dialog id="cameraModal" class="camera-modal" aria-labelledby="cameraModalTitle">
+    <div class="camera-modal__surface">
+      <div class="camera-modal__header">
+        <div>
+          <p class="eyebrow camera-modal__eyebrow">live swatch · real-time capture</p>
+          <h1 id="cameraModalTitle" class="camera-modal__title">Capture Fabric</h1>
+        </div>
+        <button type="button" class="camera-modal__close" id="cameraCloseBtn" aria-label="Close camera">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+
+      <p class="camera-modal__hint">Hold your fabric flat in even light and frame the texture clearly before capturing.</p>
+
+      <div class="camera-modal__stage">
+        <div class="camera-modal__live" id="cameraLiveWrap">
+          <video id="cameraVideo" class="camera-modal__video" autoplay playsinline muted></video>
+          <p class="camera-modal__status" id="cameraStatus" role="status">Requesting camera permission…</p>
+        </div>
+        <div class="camera-modal__captured" id="cameraCapturedWrap" hidden>
+          <img id="cameraCapturedPreview" class="camera-modal__preview" src="" alt="Captured fabric preview">
+        </div>
+        <canvas id="cameraCanvas" hidden></canvas>
+      </div>
+
+      <p class="camera-modal__error" id="cameraError" role="alert" hidden></p>
+
+      <div class="camera-modal__actions">
+        <button type="button" class="btn btn--primary camera-modal__btn" id="cameraCaptureBtn" disabled>Capture</button>
+        <button type="button" class="btn btn--primary camera-modal__btn" id="cameraUseBtn" hidden>Use This Fabric</button>
+        <button type="button" class="btn btn--ghost camera-modal__btn" id="cameraRetakeBtn" hidden>Retake</button>
+        <button type="button" class="btn btn--primary camera-modal__btn" id="cameraRetryBtn" hidden>Try Again</button>
+        <button type="button" class="btn btn--ghost camera-modal__btn" id="cameraCancelBtn">Cancel</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="manageFabricsModal" class="manage-modal" aria-labelledby="manageModalTitle">
+    <div class="manage-modal__surface">
+      <div class="camera-modal__header">
+        <div>
+          <p class="eyebrow camera-modal__eyebrow">shop palette &middot; owner studio</p>
+          <h1 id="manageModalTitle" class="camera-modal__title">Manage Fabrics</h1>
+        </div>
+        <button type="button" class="camera-modal__close" id="manageModalCloseBtn" aria-label="Close fabric manager">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+
+      <form id="manageFabricForm" class="manage-form" novalidate>
+        <div class="manage-form__head">
+          <h2 class="manage-form__title" id="manageFormTitle">Add New Fabric</h2>
+          <button type="button" class="btn btn--ghost manage-form__cancel" id="cancelEditFabricBtn" hidden>Cancel Edit</button>
+        </div>
+
+        <div class="manage-form__grid">
+          <div class="manage-form__fields">
+            <div class="manage-field">
+              <label for="manageFabricName" class="manage-field__label">Fabric Name <span aria-hidden="true">*</span></label>
+              <input type="text" id="manageFabricName" class="manage-field__input" maxlength="60" required
+                placeholder="e.g. Royal Indigo Linen">
+            </div>
+
+            <div class="manage-field">
+              <label for="manageFabricDesc" class="manage-field__label">Description (optional)</label>
+              <input type="text" id="manageFabricDesc" class="manage-field__input" maxlength="140"
+                placeholder="e.g. Breathable summer weave, crisp collar finish">
+            </div>
+
+            <div class="manage-field">
+              <label for="manageFabricImageInput" class="manage-field__label">Fabric Image <span class="manage-field__hint" id="manageImageHint">(PNG, JPG, JPEG &middot; max 10 MB)</span></label>
+              <input type="file" id="manageFabricImageInput" class="manage-field__file"
+                accept=".png,.jpg,.jpeg,image/png,image/jpeg">
+            </div>
+          </div>
+
+          <div class="manage-form__preview-box" id="manageFabricPreviewWrap">
+            <img id="manageFabricPreview" class="manage-form__preview" src="" alt="Selected fabric preview" hidden>
+            <span class="manage-form__preview-empty" id="manageFabricPreviewEmpty">Preview</span>
+          </div>
+        </div>
+
+        <p class="manage-form__feedback" id="manageFabricFeedback" role="status" hidden></p>
+
+        <div class="manage-form__actions">
+          <button type="submit" class="btn btn--primary manage-form__submit" id="saveManagedFabricBtn">Save Fabric</button>
+        </div>
+      </form>
+
+      <div class="manage-list-wrap">
+        <h2 class="manage-form__title">Current Fabric Palette</h2>
+        <ul class="manage-list" id="manageFabricsList"></ul>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+
+</html>

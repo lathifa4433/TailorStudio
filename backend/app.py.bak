@@ -1,0 +1,122 @@
+"""
+Tailor Studio — backend
+========================
+Two responsibilities:
+  1. Serve the fabric library (GET /api/fabrics)
+  2. Take a customer photo + a chosen fabric and return a shirt preview
+     (POST /api/tryon)
+
+IMPORTANT — read this before you demo it:
+------------------------------------------
+`tryon_demo.py` is a *CPU-only, offline, placeholder* try-on. It roughly
+finds the torso under the detected face and blends the fabric texture
+into that region. It runs anywhere, instantly, with no GPU and no model
+downloads — good enough to demo the full app flow end-to-end.
+
+It is NOT the real virtual try-on model. For a realistic, garment-shaped,
+properly-fitted result (folds, shadows, correct boundaries) you need to
+swap in an actual VTON model — see "Swapping in the real AI model" in
+README.md. That step needs a GPU (a free Colab/Kaggle GPU is enough to
+start) and downloads model weights from Hugging Face, which is why it
+isn't wired in by default here.
+"""
+import os
+import uuid
+from flask import Flask, request, jsonify, send_from_directory
+from flask_cors import CORS
+
+from tryon_demo import run_demo_tryon
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+FRONTEND_DIR = os.path.join(BASE_DIR, "..", "frontend")
+FABRIC_DIR = os.path.join(BASE_DIR, "..", "fabrics")
+UPLOAD_DIR = os.path.join(BASE_DIR, "uploads")
+RESULT_DIR = os.path.join(BASE_DIR, "results")
+os.makedirs(UPLOAD_DIR, exist_ok=True)
+os.makedirs(RESULT_DIR, exist_ok=True)
+
+app = Flask(__name__)
+CORS(app)
+
+FABRIC_LABELS = {
+    "fabric_01_white_cotton.jpg": "White Cotton",
+    "fabric_02_navy_cotton.jpg": "Navy Cotton",
+    "fabric_03_brick_red.jpg": "Brick Red",
+    "fabric_04_blue_check.jpg": "Blue Check",
+    "fabric_05_gingham.jpg": "Red Gingham",
+    "fabric_06_pinstripe.jpg": "Navy Pinstripe",
+    "fabric_07_broad_stripe.jpg": "Sage Broad Stripe",
+    "fabric_08_herringbone_tweed.jpg": "Herringbone Tweed",
+}
+
+
+@app.get("/")
+def index():
+    return send_from_directory(FRONTEND_DIR, "index.html")
+
+
+@app.get("/<path:filename>")
+def static_files(filename):
+    # Serve frontend static assets (styles.css, app.js, etc.)
+    return send_from_directory(FRONTEND_DIR, filename)
+
+
+@app.get("/api/fabrics")
+def list_fabrics():
+    fabrics = []
+    for fname in sorted(os.listdir(FABRIC_DIR)):
+        if fname.lower().endswith((".jpg", ".jpeg", ".png")):
+            fid = fname.rsplit(".", 1)[0]
+            fabrics.append({
+                "id": fid,
+                "label": FABRIC_LABELS.get(fname, fid.replace("_", " ").title()),
+                "image_url": f"/fabrics/{fname}",
+                "filename": fname,
+            })
+    return jsonify(fabrics)
+
+
+@app.get("/fabrics/<path:filename>")
+def serve_fabric(filename):
+    return send_from_directory(FABRIC_DIR, filename)
+
+
+@app.get("/results/<path:filename>")
+def serve_result(filename):
+    return send_from_directory(RESULT_DIR, filename)
+
+
+@app.post("/api/tryon")
+def tryon():
+    if "photo" not in request.files:
+        return jsonify({"error": "No photo uploaded"}), 400
+    fabric_id = request.form.get("fabric_id")
+    if not fabric_id:
+        return jsonify({"error": "No fabric_id provided"}), 400
+
+    fabric_filename = None
+    for fname in os.listdir(FABRIC_DIR):
+        if fname.rsplit(".", 1)[0] == fabric_id:
+            fabric_filename = fname
+            break
+    if not fabric_filename:
+        return jsonify({"error": "Unknown fabric_id"}), 404
+
+    photo = request.files["photo"]
+    photo_path = os.path.join(UPLOAD_DIR, f"{uuid.uuid4().hex}.jpg")
+    photo.save(photo_path)
+
+    fabric_path = os.path.join(FABRIC_DIR, fabric_filename)
+    result_name = f"{uuid.uuid4().hex}.jpg"
+    result_path = os.path.join(RESULT_DIR, result_name)
+
+    try:
+        run_demo_tryon(photo_path, fabric_path, result_path)
+    except Exception as exc:
+        return jsonify({"error": f"Could not process photo: {exc}"}), 422
+
+    return jsonify({"result_url": f"/results/{result_name}"})
+
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=5050, debug=True)

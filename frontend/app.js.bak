@@ -1,0 +1,125 @@
+const API_BASE = window.API_BASE || "http://localhost:5050";
+
+const fabricGrid = document.getElementById("fabricGrid");
+const dropzone = document.getElementById("dropzone");
+const photoInput = document.getElementById("photoInput");
+const dropzoneEmpty = document.getElementById("dropzoneEmpty");
+const photoPreview = document.getElementById("photoPreview");
+const chosenFabric = document.getElementById("chosenFabric");
+const tryonBtn = document.getElementById("tryonBtn");
+const fittingStatus = document.getElementById("fittingStatus");
+const resultFrame = document.getElementById("resultFrame");
+
+let selectedFabric = null;
+let uploadedFile = null;
+
+// ---------- fabric wall ----------
+async function loadFabrics() {
+  try {
+    const res = await fetch(`${API_BASE}/api/fabrics`);
+    const fabrics = await res.json();
+    fabricGrid.innerHTML = "";
+    fabrics.forEach((f, i) => {
+      const card = document.createElement("div");
+      card.className = "fabric-card";
+      card.dataset.id = f.id;
+      card.innerHTML = `
+        <img src="${API_BASE}${f.image_url}" alt="${f.label} fabric swatch" loading="lazy">
+        <div class="fabric-card__label">
+          <span>${String(i + 1).padStart(2, "0")} — ${f.label}</span>
+          <span>bolt</span>
+        </div>`;
+      card.addEventListener("click", () => selectFabric(f, card));
+      fabricGrid.appendChild(card);
+    });
+  } catch (err) {
+    fabricGrid.innerHTML = `<p style="font-family: var(--mono); color: var(--text-muted);">
+      Couldn't reach the fabric library. Is the backend running at ${API_BASE}?</p>`;
+  }
+}
+
+function selectFabric(fabric, cardEl) {
+  selectedFabric = fabric;
+  document.querySelectorAll(".fabric-card").forEach(c => c.classList.remove("is-selected"));
+  cardEl.classList.add("is-selected");
+
+  chosenFabric.innerHTML = `
+    <img src="${API_BASE}${fabric.image_url}" alt="${fabric.label}">
+    <span class="chosen-fabric__name">${fabric.label}</span>`;
+
+  updateTryonButton();
+  document.getElementById("try").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+// ---------- photo upload ----------
+dropzone.addEventListener("click", () => photoInput.click());
+dropzone.addEventListener("dragover", (e) => { e.preventDefault(); dropzone.style.borderColor = "var(--rust)"; });
+dropzone.addEventListener("dragleave", () => { dropzone.style.borderColor = ""; });
+dropzone.addEventListener("drop", (e) => {
+  e.preventDefault();
+  dropzone.style.borderColor = "";
+  if (e.dataTransfer.files.length) handlePhoto(e.dataTransfer.files[0]);
+});
+photoInput.addEventListener("change", (e) => {
+  if (e.target.files.length) handlePhoto(e.target.files[0]);
+});
+
+function handlePhoto(file) {
+  if (!file.type.startsWith("image/")) return;
+  uploadedFile = file;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    photoPreview.src = e.target.result;
+    photoPreview.hidden = false;
+    dropzoneEmpty.hidden = true;
+  };
+  reader.readAsDataURL(file);
+  updateTryonButton();
+}
+
+function updateTryonButton() {
+  tryonBtn.disabled = !(uploadedFile && selectedFabric);
+}
+
+// ---------- run try-on ----------
+tryonBtn.addEventListener("click", async () => {
+  if (!uploadedFile || !selectedFabric) return;
+  tryonBtn.disabled = true;
+  fittingStatus.textContent = "Draping the fabric onto your photo…";
+  resultFrame.innerHTML = `<p class="result-frame__empty">Working on it…</p>`;
+
+  const formData = new FormData();
+  formData.append("photo", uploadedFile);
+  formData.append("fabric_id", selectedFabric.id);
+
+  try {
+    const res = await fetch(`${API_BASE}/api/tryon`, { method: "POST", body: formData });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Something went wrong");
+
+    resultFrame.innerHTML = `<img src="${API_BASE}${data.result_url}" alt="Preview wearing ${selectedFabric.label}">`;
+    fittingStatus.textContent = `Done — previewing ${selectedFabric.label}.`;
+  } catch (err) {
+    resultFrame.innerHTML = `<p class="result-frame__empty">Couldn't generate a preview: ${err.message}</p>`;
+    fittingStatus.textContent = "";
+  } finally {
+    updateTryonButton();
+  }
+});
+
+async function setHeroSwatch() {
+  try {
+    const res = await fetch(`${API_BASE}/api/fabrics`);
+    const fabrics = await res.json();
+    const pick = fabrics.find(f => f.id === "fabric_04_blue_check") || fabrics[0];
+    if (pick) {
+      const img = document.getElementById("heroSwatch");
+      img.src = `${API_BASE}${pick.image_url}`;
+      document.querySelector(".swatch-tag").textContent =
+        `${pick.id.slice(7, 9)} — ${pick.label}`;
+    }
+  } catch (_) { /* header stays as placeholder if backend isn't up yet */ }
+}
+
+loadFabrics();
+setHeroSwatch();

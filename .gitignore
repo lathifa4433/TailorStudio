@@ -1,0 +1,29 @@
+sf-final-year-mini-it-aids-d-lathifa-529/
+
+# Virtual environments
+venv/
+.venv/
+
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Generated results, uploaded customer/temp fabrics, and atomic temp files
+backend/results/
+backend/uploads/
+*.tmp
+
+# Logs and temporary test/backup artifacts
+*.log
+test_*.py
+test_*.js
+test_*.mjs
+
+# Private credentials / environment secrets
+.env
+.env.*
+*.pem
+*.key
+credentials*.json
+secrets*.json
